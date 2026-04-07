@@ -1,6 +1,10 @@
-import { describe, it, expect, jest, afterEach } from '@jest/globals';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 describe('platform', () => {
+    beforeEach(() => {
+        jest.resetModules();
+    });
+
     afterEach(() => {
         jest.resetModules();
     });
