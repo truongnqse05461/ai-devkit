@@ -9,6 +9,8 @@ export enum TerminalType {
     TMUX = 'tmux',
     ITERM2 = 'iterm2',
     TERMINAL_APP = 'terminal-app',
+    WINDOWS_TERMINAL = 'windows-terminal',
+    VSCODE = 'vscode',
     UNKNOWN = 'unknown',
 }
 
