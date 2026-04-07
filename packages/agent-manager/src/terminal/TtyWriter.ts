@@ -2,6 +2,8 @@ import { execFile } from 'child_process';
 import { promisify } from 'util';
 import type { TerminalLocation } from './TerminalFocusManager';
 import { TerminalType } from './TerminalFocusManager';
+import { isWindows } from '../utils/platform';
+import { sendWin } from './TtyWriter.win';
 
 const execFileAsync = promisify(execFile);
 
@@ -37,10 +39,16 @@ export class TtyWriter {
                 return TtyWriter.sendViaITerm2(location.tty, message);
             case TerminalType.TERMINAL_APP:
                 return TtyWriter.sendViaTerminalApp(location.tty, message);
+            case TerminalType.WINDOWS_TERMINAL:
+            case TerminalType.VSCODE:
+                if (isWindows) return sendWin(location, message);
+                throw new Error(
+                    `Cannot send input: terminal type "${location.type}" is Windows-only.`
+                );
             default:
                 throw new Error(
                     `Cannot send input: unsupported terminal type "${location.type}". ` +
-                    'Supported: tmux, iTerm2, Terminal.app.'
+                    'Supported: tmux, iTerm2, Terminal.app, Windows Terminal, VS Code.'
                 );
         }
     }

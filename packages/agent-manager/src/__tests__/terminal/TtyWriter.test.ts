@@ -12,6 +12,10 @@ jest.mock('child_process', () => {
     };
 });
 
+jest.mock('../../utils/platform', () => ({
+    isWindows: false,
+}));
+
 const mockedExecFile = execFile as unknown as jest.Mock;
 
 function mockExecFileSuccess(stdout = '') {
