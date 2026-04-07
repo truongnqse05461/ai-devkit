@@ -2,34 +2,20 @@ import { exec, execFile } from 'child_process';
 import { promisify } from 'util';
 import { getProcessTty } from '../utils/process';
 import { isWindows } from '../utils/platform';
+import { findTerminalWin, focusTerminalWin } from './TerminalFocusManager.win';
+import { TerminalType, type TerminalLocation } from './TerminalTypes';
+export { TerminalType } from './TerminalTypes';
+export type { TerminalLocation } from './TerminalTypes';
 
 const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
-
-export enum TerminalType {
-    TMUX = 'tmux',
-    ITERM2 = 'iterm2',
-    TERMINAL_APP = 'terminal-app',
-    WINDOWS_TERMINAL = 'windows-terminal',
-    VSCODE = 'vscode',
-    UNKNOWN = 'unknown',
-}
-
-export interface TerminalLocation {
-    type: TerminalType;
-    identifier: string; // e.g., "session:window.pane" for tmux, or TTY for others
-    tty: string;        // e.g., "/dev/ttys030"
-}
 
 export class TerminalFocusManager {
     /**
      * Find the terminal location (emulator info) for a given process ID
      */
     async findTerminal(pid: number): Promise<TerminalLocation | null> {
-        if (isWindows) {
-            const { findTerminalWin } = await import('./TerminalFocusManager.win');
-            return findTerminalWin(pid);
-        }
+        if (isWindows) return findTerminalWin(pid);
         const ttyShort = getProcessTty(pid);
 
         // If no TTY or invalid, we can't find the terminal
@@ -63,10 +49,7 @@ export class TerminalFocusManager {
      * Focus the terminal identified by the location
      */
     async focusTerminal(location: TerminalLocation): Promise<boolean> {
-        if (isWindows) {
-            const { focusTerminalWin } = await import('./TerminalFocusManager.win');
-            return focusTerminalWin(location);
-        }
+        if (isWindows) return focusTerminalWin(location);
         try {
             switch (location.type) {
                 case TerminalType.TMUX:

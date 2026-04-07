@@ -7,7 +7,7 @@
  */
 
 import { execPS } from '../utils/platform';
-import { TerminalType, type TerminalLocation } from './TerminalFocusManager';
+import { TerminalType, type TerminalLocation } from './TerminalTypes';
 
 interface WmiProcessEntry {
     ProcessId: number;
