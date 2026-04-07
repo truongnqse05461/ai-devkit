@@ -113,6 +113,28 @@ describe('batchGetProcessStartTimes (Windows)', () => {
         expect(result.size).toBe(1);
         expect(result.has(5678)).toBe(true);
     });
+
+    it('filters out non-integer pids before querying PowerShell', () => {
+        mockedSpawnPSSync.mockReturnValue(JSON.stringify([
+            { Id: 1234, StartTime: '/Date(1744070400000)/' },
+        ]));
+
+        // Non-integer values should be filtered — only valid pid 1234 passes through
+        const result = batchGetProcessStartTimes([1234, -1, 0]);
+        expect(result.size).toBe(1);
+        expect(result.has(1234)).toBe(true);
+        // Verify the script only contains the valid pid
+        const script = (mockedSpawnPSSync.mock.calls[0] as unknown[])[0] as string;
+        expect(script).toContain('1234');
+        expect(script).not.toContain('-1');
+        expect(script).not.toContain(',0');
+    });
+
+    it('returns empty map when all pids are filtered out', () => {
+        const result = batchGetProcessStartTimes([-1, 0]);
+        expect(result).toEqual(new Map());
+        expect(mockedSpawnPSSync).not.toHaveBeenCalled();
+    });
 });
 
 describe('enrichProcesses (Windows)', () => {

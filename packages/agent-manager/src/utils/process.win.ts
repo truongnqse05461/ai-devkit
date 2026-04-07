@@ -73,7 +73,8 @@ export function batchGetProcessStartTimes(pids: number[]): Map<number, Date> {
     if (pids.length === 0) return result;
 
     try {
-        const pidList = pids.join(',');
+        const pidList = pids.filter(p => Number.isInteger(p) && p > 0).join(',');
+        if (!pidList) return result;
         const script = `
 Get-Process -Id @(${pidList}) -ErrorAction SilentlyContinue |
   Select-Object Id, StartTime |
