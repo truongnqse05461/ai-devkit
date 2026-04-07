@@ -8,6 +8,8 @@
 import * as path from 'path';
 import { execSync } from 'child_process';
 import type { ProcessInfo } from '../adapters/AgentAdapter';
+import { isWindows } from './platform';
+import * as winProcess from './process.win';
 
 /**
  * List running processes matching an agent executable name.
@@ -20,6 +22,8 @@ import type { ProcessInfo } from '../adapters/AgentAdapter';
  * cwd and startTime are NOT populated — call enrichProcesses() to fill them.
  */
 export function listAgentProcesses(namePattern: string): ProcessInfo[] {
+    if (isWindows) return winProcess.listAgentProcesses(namePattern);
+
     // Validate pattern contains only safe characters (alphanumeric, dash, underscore)
     if (!namePattern || !/^[a-zA-Z0-9_-]+$/.test(namePattern)) {
         return [];
@@ -78,6 +82,8 @@ export function listAgentProcesses(namePattern: string): ProcessInfo[] {
  * Returns partial results — if lsof fails for one PID, others still return.
  */
 export function batchGetProcessCwds(pids: number[]): Map<number, string> {
+    if (isWindows) return winProcess.batchGetProcessCwds(pids);
+
     const result = new Map<number, string>();
     if (pids.length === 0) return result;
 
@@ -123,6 +129,8 @@ export function batchGetProcessCwds(pids: number[]): Map<number, string> {
  * Returns partial results.
  */
 export function batchGetProcessStartTimes(pids: number[]): Map<number, Date> {
+    if (isWindows) return winProcess.batchGetProcessStartTimes(pids);
+
     const result = new Map<number, Date>();
     if (pids.length === 0) return result;
 
@@ -166,6 +174,8 @@ export function batchGetProcessStartTimes(pids: number[]): Map<number, Date> {
  * if a PID fails, that process keeps empty cwd / undefined startTime.
  */
 export function enrichProcesses(processes: ProcessInfo[]): ProcessInfo[] {
+    if (isWindows) return winProcess.enrichProcesses(processes);
+
     if (processes.length === 0) return processes;
 
     const pids = processes.map(p => p.pid);
@@ -184,6 +194,8 @@ export function enrichProcesses(processes: ProcessInfo[]): ProcessInfo[] {
  * Get the TTY device for a specific process
  */
 export function getProcessTty(pid: number): string {
+    if (isWindows) return winProcess.getProcessTty(pid);
+
     try {
         const output = execSync(`ps -p ${pid} -o tty=`, {
             encoding: 'utf-8',
