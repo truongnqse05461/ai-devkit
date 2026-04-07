@@ -7,6 +7,8 @@
 
 import * as path from 'path';
 import { execSync } from 'child_process';
+import { isWindows } from './platform';
+import { batchGetSessionFileBirthtimes as batchGetSessionFileBirthtimesWin } from './session.win';
 
 /**
  * Represents a session file with its birth time metadata.
@@ -36,6 +38,7 @@ export interface SessionFile {
  * resolvedCwd is left empty — the adapter must set it.
  */
 export function batchGetSessionFileBirthtimes(dirs: string[]): SessionFile[] {
+    if (isWindows) return batchGetSessionFileBirthtimesWin(dirs);
     if (dirs.length === 0) return [];
 
     try {
