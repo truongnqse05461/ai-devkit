@@ -1,15 +1,7 @@
 import { spawnSync, execFile } from 'child_process';
 import { promisify } from 'util';
 
-// Lazy initialization to avoid issues when execFile is mocked in tests
-let execFileAsync: any = null;
-
-function getExecFileAsync() {
-  if (!execFileAsync) {
-    execFileAsync = promisify(execFile);
-  }
-  return execFileAsync;
-}
+const execFileAsync = promisify(execFile);
 
 export const isWindows = process.platform === 'win32';
 
@@ -33,8 +25,7 @@ export function spawnPSSync(script: string): string {
  * Passes the script via execFile args to avoid stdin buffering issues in terminal contexts.
  */
 export async function execPS(script: string): Promise<string> {
-    const execFileAsyncFn = getExecFileAsync();
-    const { stdout } = await execFileAsyncFn(
+    const { stdout } = await execFileAsync(
         'powershell.exe',
         ['-NoProfile', '-NonInteractive', '-Command', script],
     );

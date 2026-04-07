@@ -3,6 +3,13 @@
  */
 
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+
+jest.mock('../../utils/platform', () => ({
+    isWindows: false,
+    spawnPSSync: jest.fn(),
+    execPS: jest.fn(),
+}));
+
 import { execSync } from 'child_process';
 import {
     listAgentProcesses,
