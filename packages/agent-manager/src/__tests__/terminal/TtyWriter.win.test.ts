@@ -7,8 +7,8 @@ jest.mock('../../utils/platform', () => ({
 }));
 
 import { execPS } from '../../utils/platform';
-import { TerminalType } from '../../terminal/TerminalFocusManager';
-import type { TerminalLocation } from '../../terminal/TerminalFocusManager';
+import { TerminalType } from '../../terminal/TerminalTypes';
+import type { TerminalLocation } from '../../terminal/TerminalTypes';
 import { sendWin, escapeWshSendKeys } from '../../terminal/TtyWriter.win';
 
 const mockedExecPS = execPS as jest.MockedFunction<typeof execPS>;
