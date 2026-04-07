@@ -72,4 +72,12 @@ describe('batchGetSessionFileBirthtimes (Windows)', () => {
         batchGetSessionFileBirthtimes(['C:\\dir-a', 'C:\\dir-b']);
         expect(mockedSpawnPSSync).toHaveBeenCalledTimes(1);
     });
+
+    it('escapes single quotes in directory paths to prevent PowerShell injection', () => {
+        mockedSpawnPSSync.mockReturnValue(JSON.stringify([]));
+        batchGetSessionFileBirthtimes(["C:\\Users\\alice's docs\\.claude"]);
+        const script = (mockedSpawnPSSync.mock.calls[0] as unknown[])[0] as string;
+        expect(script).toContain("'C:\\Users\\alice''s docs\\.claude'");
+        expect(script).not.toContain("alice's");
+    });
 });

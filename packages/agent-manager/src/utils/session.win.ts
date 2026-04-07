@@ -33,7 +33,7 @@ export function batchGetSessionFileBirthtimes(dirs: string[]): SessionFile[] {
 
     try {
         // Build array of quoted paths for PowerShell
-        const pathList = dirs.map(d => `'${d}'`).join(',');
+        const pathList = dirs.map(d => `'${d.replace(/'/g, "''")}'`).join(',');
         const script = `
 $dirs = @(${pathList})
 $files = $dirs | ForEach-Object { Get-ChildItem -Path $_ -Filter '*.jsonl' -ErrorAction SilentlyContinue }
