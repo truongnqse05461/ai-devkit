@@ -36,7 +36,7 @@ export function listAgentProcesses(namePattern: string): ProcessInfo[] {
         const script = `
 $procs = Get-WmiObject Win32_Process | Where-Object { $_.Name -eq '${exeName}' } | Select-Object ProcessId, Name, ExecutablePath, CommandLine, ParentProcessId
 if ($null -eq $procs) { Write-Output 'null'; exit }
-$procs | ConvertTo-Json -Depth 2 -AsArray
+$procs | ConvertTo-Json -Depth 2
 `.trim();
 
         const output = spawnPSSync(script);
@@ -78,7 +78,7 @@ export function batchGetProcessStartTimes(pids: number[]): Map<number, Date> {
         const script = `
 Get-Process -Id @(${pidList}) -ErrorAction SilentlyContinue |
   Select-Object Id, StartTime |
-  ConvertTo-Json -Depth 2 -AsArray
+  ConvertTo-Json -Depth 2
 `.trim();
 
         const output = spawnPSSync(script);

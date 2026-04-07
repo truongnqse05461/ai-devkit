@@ -38,7 +38,7 @@ export function batchGetSessionFileBirthtimes(dirs: string[]): SessionFile[] {
 $dirs = @(${pathList})
 $files = $dirs | ForEach-Object { Get-ChildItem -Path $_ -Filter '*.jsonl' -ErrorAction SilentlyContinue }
 if ($null -eq $files) { Write-Output '[]'; exit }
-$files | Select-Object FullName, @{N='BirthTime';E={$_.CreationTime.ToFileTimeUtc().ToString()}} | ConvertTo-Json -Depth 2 -AsArray
+$files | Select-Object FullName, @{N='BirthTime';E={$_.CreationTime.ToFileTimeUtc().ToString()}} | ConvertTo-Json -Depth 2
 `.trim();
 
         const output = spawnPSSync(script);

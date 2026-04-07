@@ -28,7 +28,7 @@ const MAX_WALK_DEPTH = 10;
 export async function findTerminalWin(pid: number): Promise<TerminalLocation | null> {
     try {
         const output = await execPS(
-            `Get-WmiObject Win32_Process | Select-Object ProcessId, ParentProcessId, Name | ConvertTo-Json -Depth 2 -AsArray`,
+            `Get-WmiObject Win32_Process | Select-Object ProcessId, ParentProcessId, Name | ConvertTo-Json -Depth 2`,
         );
         if (!output || output === 'null') return null;
 
